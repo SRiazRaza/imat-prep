@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMAT Prep Pro - Your Medical School Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease-in-out;
+        }
+        
+        .topic-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .topic-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .checkbox-custom {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #475569;
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+        
+        .checkbox-custom:checked {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            border-color: transparent;
+        }
+        
+        .checkbox-custom:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 16px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .countdown-number {
+            font-variant-numeric: tabular-nums;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        .study-streak {
+            background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: fall linear forwards;
+        }
+        
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+        
+        .section-icon {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="glass-panel fixed w-full z-50 top-0 border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-user-md text-3xl text-blue-400"></i>
+                    <span class="text-2xl font-bold tracking-tight">IMAT<span class="gradient-text">Prep</span></span>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <button onclick="scrollToSection('dashboard')" class="hover:text-blue-400 transition">Dashboard</button>
+                    <button onclick="scrollToSection('syllabus')" class="hover:text-blue-400 transition">Syllabus</button>
+                    <button onclick="scrollToSection('resources')" class="hover:text-blue-400 transition">Resources</button>
+                    <button onclick="openSettings()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-cog mr-2"></i>Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Countdown -->
+    <div class="pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="glass-panel rounded-3xl p-8 mb-8 pulse-glow relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500 rounded-full filter blur-3xl opacity-20 -mr-32 -mt-32"></div>
+            
+            <div class="relative z-10 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold mb-4 font-['Playfair_Display']">Your Medical Journey Starts Here</h1>
+                <p class="text-slate-400 text-lg mb-8 max-w-2xl mx-auto">Master the IMAT syllabus with structured preparation, progress tracking, and smart study planning.</p>
+                
+                <!-- Countdown Timer -->
+                <div id="countdown-container" class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mb-8">
+                    <div class="bg-slate-800/50 rounded-2xl p-6 border border-slate-700">
+                        <div id="days" class="text-4xl md:text-5xl font-bold countdown-number text-blue-400">00</div>
+                        <div class="text-sm text-slate-400 uppercase tracking-wider mt-2">Days</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-2xl p-6 border border-slate-700">
+                        <div id="hours" class="text-4xl md:text-5xl font-bold countdown-number text-purple-400">00</div>
+                        <div class="text-sm text-slate-400 uppercase tracking-wider mt-2">Hours</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-2xl p-6 border border-slate-700">
+                        <div id="minutes" class="text-4xl md:text-5xl font-bold countdown-number text-pink-400">00</div>
+                        <div class="text-sm text-slate-400 uppercase tracking-wider mt-2">Minutes</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-2xl p-6 border border-slate-700">
+                        <div id="seconds" class="text-4xl md:text-5xl font-bold countdown-number text-orange-400">00</div>
+                        <div class="text-sm text-slate-400 uppercase tracking-wider mt-2">Seconds</div>
+                    </div>
+                </div>
+
+                <div id="exam-date-display" class="text-lg text-slate-300 mb-4">
+                    <i class="far fa-calendar-alt mr-2"></i>
+                    Exam Date: <span class="text-white font-semibold" id="exam-date-text">Not Set</span>
+                </div>
+                
+                <button onclick="openSettings()" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3 rounded-full font-semibold transition transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-calendar-check mr-2"></i>Set Exam Date
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="glass-panel rounded-2xl p-6 border border-slate-700">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-slate-400 text-sm">Overall Progress</p>
+                        <h3 class="text-3xl font-bold" id="overall-percentage">0%</h3>
+                    </div>
+                    <div class="w-16 h-16 relative">
+                        <svg class="w-16 h-16 transform -rotate-90">
+                            <circle cx="32" cy="32" r="28" stroke="#334155" stroke-width="4" fill="none"/>
+                            <circle id="overall-progress" cx="32" cy="32" r="28" stroke="#3b82f6" stroke-width="4" fill="none" 
+                                    stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="w-full bg-slate-700 rounded-full h-2">
+                    <div id="overall-bar" class="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 border border-slate-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-sm">Topics Mastered</p>
+                        <h3 class="text-3xl font-bold"><span id="completed-topics">0</span>/<span id="total-topics">0</span></h3>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                        <i class="fas fa-check-circle text-green-400 text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-400 mt-4">Keep pushing forward!</p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 border border-slate-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-sm">Study Streak</p>
+                        <h3 class="text-3xl font-bold" id="streak-days">0</h3>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-orange-500/20 flex items-center justify-center">
+                        <i class="fas fa-fire text-orange-400 text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-400 mt-4">Days in a row</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Syllabus Section -->
+    <div id="syllabus" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pb-12">
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-3xl font-bold font-['Playfair_Display']">Syllabus Tracker</h2>
+            <div class="flex space-x-2">
+                <button onclick="expandAll()" class="px-4 py-2 bg-slate-700 rounded-lg hover:bg-slate-600 transition text-sm">
+                    <i class="fas fa-expand-alt mr-2"></i>Expand All
+                </button>
+                <button onclick="collapseAll()" class="px-4 py-2 bg-slate-700 rounded-lg hover:bg-slate-600 transition text-sm">
+                    <i class="fas fa-compress-alt mr-2"></i>Collapse All
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="syllabus-container">
+            <!-- Biology Section -->
+            <div class="glass-panel rounded-2xl overflow-hidden border border-slate-700 topic-card">
+                <div class="p-6 border-b border-slate-700 bg-gradient-to-r from-green-900/30 to-transparent">
+                    <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('biology')">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-dna text-2xl text-green-400 section-icon"></i>
+                            <div>
+                                <h3 class="text-xl font-bold">Biology</h3>
+                                <p class="text-sm text-slate-400" id="biology-progress-text">0% Complete</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down transition-transform" id="biology-icon"></i>
+                    </div>
+                    <div class="mt-3 w-full bg-slate-700 rounded-full h-2">
+                        <div id="biology-bar" class="bg-green-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="biology-content" class="p-6 space-y-3 hidden">
+                    <!-- Biology topics will be populated here -->
+                </div>
+            </div>
+
+            <!-- Chemistry Section -->
+            <div class="glass-panel rounded-2xl overflow-hidden border border-slate-700 topic-card">
+                <div class="p-6 border-b border-slate-700 bg-gradient-to-r from-blue-900/30 to-transparent">
+                    <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('chemistry')">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-flask text-2xl text-blue-400 section-icon"></i>
+                            <div>
+                                <h3 class="text-xl font-bold">Chemistry</h3>
+                                <p class="text-sm text-slate-400" id="chemistry-progress-text">0% Complete</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down transition-transform" id="chemistry-icon"></i>
+                    </div>
+                    <div class="mt-3 w-full bg-slate-700 rounded-full h-2">
+                        <div id="chemistry-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="chemistry-content" class="p-6 space-y-3 hidden">
+                    <!-- Chemistry topics will be populated here -->
+                </div>
+            </div>
+
+            <!-- Physics Section -->
+            <div class="glass-panel rounded-2xl overflow-hidden border border-slate-700 topic-card">
+                <div class="p-6 border-b border-slate-700 bg-gradient-to-r from-purple-900/30 to-transparent">
+                    <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('physics')">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-atom text-2xl text-purple-400 section-icon"></i>
+                            <div>
+                                <h3 class="text-xl font-bold">Physics</h3>
+                                <p class="text-sm text-slate-400" id="physics-progress-text">0% Complete</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down transition-transform" id="physics-icon"></i>
+                    </div>
+                    <div class="mt-3 w-full bg-slate-700 rounded-full h-2">
+                        <div id="physics-bar" class="bg-purple-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="physics-content" class="p-6 space-y-3 hidden">
+                    <!-- Physics topics will be populated here -->
+                </div>
+            </div>
+
+            <!-- Mathematics Section -->
+            <div class="glass-panel rounded-2xl overflow-hidden border border-slate-700 topic-card">
+                <div class="p-6 border-b border-slate-700 bg-gradient-to-r from-orange-900/30 to-transparent">
+                    <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('math')">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-calculator text-2xl text-orange-400 section-icon"></i>
+                            <div>
+                                <h3 class="text-xl font-bold">Mathematics</h3>
+                                <p class="text-sm text-slate-400" id="math-progress-text">0% Complete</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down transition-transform" id="math-icon"></i>
+                    </div>
+                    <div class="mt-3 w-full bg-slate-700 rounded-full h-2">
+                        <div id="math-bar" class="bg-orange-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="math-content" class="p-6 space-y-3 hidden">
+                    <!-- Math topics will be populated here -->
+                </div>
+            </div>
+
+            <!-- Logical Reasoning Section -->
+            <div class="glass-panel rounded-2xl overflow-hidden border border-slate-700 topic-card">
+                <div class="p-6 border-b border-slate-700 bg-gradient-to-r from-pink-900/30 to-transparent">
+                    <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('logic')">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-brain text-2xl text-pink-400 section-icon"></i>
+                            <div>
+                                <h3 class="text-xl font-bold">Logical Reasoning</h3>
+                                <p class="text-sm text-slate-400" id="logic-progress-text">0% Complete</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down transition-transform" id="logic-icon"></i>
+                    </div>
+                    <div class="mt-3 w-full bg-slate-700 rounded-full h-2">
+                        <div id="logic-bar" class="bg-pink-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="logic-content" class="p-6 space-y-3 hidden">
+                    <!-- Logic topics will be populated here -->
+                </div>
+            </div>
+
+            <!-- Reading Skills Section -->
+            <div class="glass-panel rounded-2xl overflow-hidden border border-slate-700 topic-card">
+                <div class="p-6 border-b border-slate-700 bg-gradient-to-r from-cyan-900/30 to-transparent">
+                    <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('reading')">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-book-open text-2xl text-cyan-400 section-icon"></i>
+                            <div>
+                                <h3 class="text-xl font-bold">Reading & Culture</h3>
+                                <p class="text-sm text-slate-400" id="reading-progress-text">0% Complete</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down transition-transform" id="reading-icon"></i>
+                    </div>
+                    <div class="mt-3 w-full bg-slate-700 rounded-full h-2">
+                        <div id="reading-bar" class="bg-cyan-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="reading-content" class="p-6 space-y-3 hidden">
+                    <!-- Reading topics will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Study Recommendations -->
+    <div id="resources" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pb-12">
+        <h2 class="text-3xl font-bold font-['Playfair_Display'] mb-8">Study Recommendations & Resources</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-panel rounded-2xl p-6 border border-slate-700 hover:border-blue-500/50 transition">
+                <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mb-4">
+                    <i class="fas fa-book text-blue-400 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-2">Recommended Books</h3>
+                <ul class="space-y-2 text-sm text-slate-400">
+                    <li>• Alpha Test IMAT (Latest Edition)</li>
+                    <li>• BMAT & IMAT Past Papers</li>
+                    <li>• Biology: Campbell Biology (Chapters 1-20)</li>
+                    <li>• Chemistry: Zumdahl Chemistry</li>
+                </ul>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 border border-slate-700 hover:border-purple-500/50 transition">
+                <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mb-4">
+                    <i class="fas fa-laptop text-purple-400 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-2">Online Resources</h3>
+                <ul class="space-y-2 text-sm text-slate-400">
+                    <li>• IMAT Official Past Papers (MiUR)</li>
+                    <li>• Khan Academy (Biology, Chem, Physics)</li>
+                    <li>• MedEntry IMAT Preparation</li>
+                    <li>• YouTube: "IMAT Preparation" channels</li>
+                </ul>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 border border-slate-700 hover:border-green-500/50 transition">
+                <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
+                    <i class="fas fa-clock text-green-400 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-2">Study Strategy</h3>
+                <ul class="space-y-2 text-sm text-slate-400">
+                    <li>• 60% Biology & Chemistry (highest weight)</li>
+                    <li>• 20% Physics & Math</li>
+                    <li>• 20% Logic & Reading (practice daily)</li>
+                    <li>• Take timed practice tests weekly</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Priority Alert -->
+        <div class="mt-8 glass-panel rounded-2xl p-6 border border-yellow-500/30 bg-yellow-500/10">
+            <div class="flex items-start space-x-4">
+                <i class="fas fa-exclamation-triangle text-yellow-400 text-2xl mt-1"></i>
+                <div>
+                    <h3 class="text-lg font-bold text-yellow-400 mb-2">High Priority Topics</h3>
+                    <p class="text-slate-300 mb-3">Based on past IMAT exams, focus extra attention on:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <span>Cell Biology & Genetics (Biology)</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <span>Organic Chemistry & Stoichiometry</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <span>Human Physiology & Anatomy</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <span>Verbal Logical Reasoning</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl p-8 max-w-md w-full border border-slate-600">
+            <h2 class="text-2xl font-bold mb-6">Exam Settings</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-2">IMAT Exam Date</label>
+                    <input type="date" id="exam-date-input" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-2">Daily Study Goal (hours)</label>
+                    <input type="number" id="daily-goal" value="4" min="1" max="12" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div class="flex items-center space-x-3 pt-4">
+                    <button onclick="saveSettings()" class="flex-1 bg-blue-600 hover:bg-blue-700 py-3 rounded-lg font-semibold transition">Save Settings</button>
+                    <button onclick="closeSettings()" class="flex-1 bg-slate-700 hover:bg-slate-600 py-3 rounded-lg font-semibold transition">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Syllabus Data Structure
+        const syllabusData = {
+            biology: [
+                "The chemistry of living beings",
+                "Biological importance of weak interactions",
+                "Organic molecules and enzyme functions",
+                "Cell theory and cell types (Prokaryotic/Eukaryotic)",
+                "Cell membrane structure and transport",
+                "Cell organelles and their functions",
+                "Cell cycle: Mitosis and Meiosis",
+                "Chromosomal maps and genetics",
+                "Sexual and asexual reproduction",
+                "Mendel's Laws and applications",
+                "Chromosomal theory of inheritance",
+                "DNA structure, replication, and genetic code",
+                "Protein synthesis and gene expression",
+                "Human genetics and hereditary diseases",
+                "Mutations and evolutionary theories",
+                "Natural selection and genetic drift",
+                "Recombinant DNA technology",
+                "Animal tissues and human anatomy",
+                "Human physiology and homeostasis",
+                "ATP and cellular respiration",
+                "Photosynthesis and bioenergetics"
+            ],
+            chemistry: [
+                "States of matter and aggregation",
+                "Heterogeneous and homogeneous systems",
+                "Elements and compounds",
+                "Gas laws (Perfect gases)",
+                "Atomic structure and isotopes",
+                "Electronic configuration",
+                "Periodic table and periodic properties",
+                "Atomic radius and ionization energy",
+                "Ionic, covalent, and metallic bonding",
+                "Electronegativity and bond polarity",
+                "Inorganic compounds nomenclature",
+                "Chemical reactions and stoichiometry",
+                "Mole concept and Avogadro's number",
+                "Solutions and concentration units",
+                "Chemical equilibria in solution",
+                "Chemical kinetics and catalysis",
+                "Oxidation-reduction reactions",
+                "Acids, bases, and pH calculations",
+                "Buffer solutions and hydrolysis",
+                "Organic chemistry fundamentals",
+                "Hydrocarbons and functional groups",
+                "Isomerism in organic compounds"
+            ],
+            physics: [
+                "Physical quantities and units (SI)",
+                "Scalar and vector quantities",
+                "Vector operations",
+                "Kinematics: uniform and accelerated motion",
+                "Circular and harmonic motion",
+                "Newton's Laws of motion",
+                "Forces: weight, friction, elasticity",
+                "Momentum and impulse",
+                "Work, energy, and power",
+                "Conservation of mechanical energy",
+                "Fluid statics (Pascal, Archimedes)",
+                "Fluid dynamics and Bernoulli's equation",
+                "Temperature and heat transfer",
+                "Specific heat and latent heat",
+                "Laws of thermodynamics",
+                "Gas laws and thermodynamic cycles",
+                "Electric charges and Coulomb's law",
+                "Electric field and potential",
+                "Capacitors and dielectrics",
+                "Electric current and Ohm's law",
+                "DC and AC circuits",
+                "Magnetic fields and electromagnetic induction"
+            ],
+            math: [
+                "Number sets and operations",
+                "Scientific notation and order of magnitude",
+                "Proportions and percentages",
+                "Powers and radicals",
+                "Logarithms (base 10 and e)",
+                "Combinatorial calculus",
+                "Polynomials and factorization",
+                "Algebraic equations and inequalities",
+                "Systems of equations",
+                "Functions: domain, codomain, graphs",
+                "Elementary functions (exp, log, trig)",
+                "Trigonometric equations",
+                "Geometry: polygons and circles",
+                "Measurements and equivalences",
+                "Trigonometry and triangle solving",
+                "Analytic geometry: lines and conics",
+                "Pythagorean and Euclid's theorems",
+                "Probability fundamentals",
+                "Statistics and data representation"
+            ],
+            logic: [
+                "Verbal logical reasoning",
+                "Mathematical logical reasoning",
+                "Deductive reasoning patterns",
+                "Inductive reasoning patterns",
+                "Abstract reasoning and patterns",
+                "Critical thinking and argumentation",
+                "Problem-solving strategies",
+                "Spatial reasoning",
+                "Numerical sequences and patterns",
+                "Logical operators and truth tables"
+            ],
+            reading: [
+                "Scientific text comprehension",
+                "Narrative text analysis",
+                "Current affairs and general culture",
+                "Historical and geographical knowledge",
+                "National and international institutions",
+                "Legal and economic concepts",
+                "Citizenship and social issues",
+                "Abstract and specialized vocabulary",
+                "Textual cohesion and coherence",
+                "Information extraction and inference"
+            ]
+        };
+
+        // State Management
+        let state = {
+            examDate: localStorage.getItem('imat_exam_date') || null,
+            dailyGoal: localStorage.getItem('imat_daily_goal') || 4,
+            completed: JSON.parse(localStorage.getItem('imat_completed') || '{}'),
+            streak: parseInt(localStorage.getItem('imat_streak') || '0'),
+            lastStudy: localStorage.getItem('imat_last_study') || null
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeSyllabus();
+            updateProgress();
+            startCountdown();
+            checkStreak();
+            
+            // Set exam date input if exists
+            if (state.examDate) {
+                document.getElementById('exam-date-input').value = state.examDate;
+                document.getElementById('exam-date-text').textContent = new Date(state.examDate).toLocaleDateString('en-US', { 
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+                });
+            }
+            
+            document.getElementById('daily-goal').value = state.dailyGoal;
+        });
+
+        function initializeSyllabus() {
+            Object.keys(syllabusData).forEach(subject => {
+                const container = document.getElementById(`${subject}-content`);
+                syllabusData[subject].forEach((topic, index) => {
+                    const id = `${subject}_${index}`;
+                    const isChecked = state.completed[id] ? 'checked' : '';
+                    
+                    const div = document.createElement('div');
+                    div.className = 'flex items-start space-x-3 p-3 rounded-lg hover:bg-slate-800/50 transition group';
+                    div.innerHTML = `
+                        <input type="checkbox" class="checkbox-custom mt-1 flex-shrink-0" 
+                               id="${id}" ${isChecked} onchange="toggleTopic('${subject}', ${index})">
+                        <label for="${id}" class="text-sm text-slate-300 cursor-pointer select-none flex-1 group-hover:text-white transition">
+                            ${topic}
+                        </label>
+                    `;
+                    container.appendChild(div);
+                });
+            });
+            
+            // Update total topics count
+            const total = Object.values(syllabusData).flat().length;
+            document.getElementById('total-topics').textContent = total;
+        }
+
+        function toggleTopic(subject, index) {
+            const id = `${subject}_${index}`;
+            const checkbox = document.getElementById(id);
+            
+            if (checkbox.checked) {
+                state.completed[id] = true;
+                triggerConfetti(checkbox);
+            } else {
+                delete state.completed[id];
+            }
+            
+            localStorage.setItem('imat_completed', JSON.stringify(state.completed));
+            updateProgress();
+            updateStreak();
+        }
+
+        function updateProgress() {
+            const total = Object.values(syllabusData).flat().length;
+            const completed = Object.keys(state.completed).length;
+            const percentage = Math.round((completed / total) * 100);
+            
+            document.getElementById('completed-topics').textContent = completed;
+            document.getElementById('overall-percentage').textContent = `${percentage}%`;
+            document.getElementById('overall-bar').style.width = `${percentage}%`;
+            
+            // Update circular progress
+            const circle = document.getElementById('overall-progress');
+            const circumference = 2 * Math.PI * 28;
+            const offset = circumference - (percentage / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+            
+            // Update subject-specific progress
+            Object.keys(syllabusData).forEach(subject => {
+                const subjectTopics = syllabusData[subject];
+                const subjectCompleted = subjectTopics.filter((_, i) => state.completed[`${subject}_${i}`]).length;
+                const subjectPercentage = Math.round((subjectCompleted / subjectTopics.length) * 100);
+                
+                document.getElementById(`${subject}-progress-text`).textContent = `${subjectPercentage}% Complete`;
+                document.getElementById(`${subject}-bar`).style.width = `${subjectPercentage}%`;
+            });
+        }
+
+        function startCountdown() {
+            function update() {
+                if (!state.examDate) return;
+                
+                const exam = new Date(state.examDate);
+                const now = new Date();
+                const diff = exam - now;
+                
+                if (diff <= 0) {
+                    document.getElementById('countdown-container').innerHTML = '<div class="col-span-4 text-center text-2xl font-bold text-green-400">Exam Day!</div>';
+                    return;
+                }
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                document.getElementById('days').textContent = String(days).padStart(2, '0');
+                document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+            }
+            
+            update();
+            setInterval(update, 1000);
+        }
+
+        function toggleSection(subject) {
+            const content = document.getElementById(`${subject}-content`);
+            const icon = document.getElementById(`${subject}-icon`);
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function expandAll() {
+            Object.keys(syllabusData).forEach(subject => {
+                document.getElementById(`${subject}-content`).classList.remove('hidden');
+                document.getElementById(`${subject}-icon`).style.transform = 'rotate(180deg)';
+            });
+        }
+
+        function collapseAll() {
+            Object.keys(syllabusData).forEach(subject => {
+                document.getElementById(`${subject}-content`).classList.add('hidden');
+                document.getElementById(`${subject}-icon`).style.transform = 'rotate(0deg)';
+            });
+        }
+
+        function openSettings() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            const date = document.getElementById('exam-date-input').value;
+            const goal = document.getElementById('daily-goal').value;
+            
+            if (date) {
+                state.examDate = date;
+                localStorage.setItem('imat_exam_date', date);
+                document.getElementById('exam-date-text').textContent = new Date(date).toLocaleDateString('en-US', { 
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+                });
+                startCountdown();
+            }
+            
+            state.dailyGoal = goal;
+            localStorage.setItem('imat_daily_goal', goal);
+            
+            closeSettings();
+        }
+
+        function checkStreak() {
+            const today = new Date().toDateString();
+            const last = state.lastStudy ? new Date(state.lastStudy).toDateString() : null;
+            
+            if (last && last !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (last !== yesterday.toDateString()) {
+                    // Streak broken
+                    state.streak = 0;
+                    localStorage.setItem('imat_streak', '0');
+                }
+            }
+            
+            document.getElementById('streak-days').textContent = state.streak;
+        }
+
+        function updateStreak() {
+            const today = new Date().toDateString();
+            const last = state.lastStudy ? new Date(state.lastStudy).toDateString() : null;
+            
+            if (last !== today) {
+                state.streak++;
+                state.lastStudy = new Date().toISOString();
+                localStorage.setItem('imat_streak', state.streak);
+                localStorage.setItem('imat_last_study', state.lastStudy);
+                document.getElementById('streak-days').textContent = state.streak;
+            }
+        }
+
+        function triggerConfetti(element) {
+            const rect = element.getBoundingClientRect();
+            const colors = ['#60a5fa', '#c084fc', '#34d399', '#fbbf24'];
+            
+            for (let i = 0; i < 20; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = rect.left + rect.width / 2 + 'px';
+                confetti.style.top = rect.top + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                confetti.style.transform = `translateX(${(Math.random() - 0.5) * 100}px)`;
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Close modal on outside click
+        document.getElementById('settings-modal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeSettings();
+        });
+    </script>
+</body>
+</html>
